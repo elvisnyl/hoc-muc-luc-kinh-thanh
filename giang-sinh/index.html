@@ -526,7 +526,7 @@ function choose(k){av=k;[...$("avs").children].forEach((b,j)=>b.setAttribute("ar
 ZOO.forEach((z,k)=>{const b=document.createElement("button");b.type="button";b.title=z[0];b.innerHTML=face(k);b.onclick=()=>choose(k);$("avs").appendChild(b)});
 
 // Đăng nhập + bảng xếp hạng. Dán link Apps Script (kết thúc bằng /exec) vào API để cả nhóm dùng chung.
-const API="";
+const API="https://script.google.com/macros/s/AKfycbwbali5nF-MbdzNms3IsGpxXI--9KJANJCM709B9nnwjxu8QgPIQnIg4Ok9XRBPzA/exec";
 let mode="",began=0,me=null,tab="quick",streak=0;
 try{me=JSON.parse(localStorage.getItem("gs-quiz-me")||"null")}catch(e){}
 if(me&&API&&!me.pin)me=null;

@@ -1,7 +1,13 @@
-/** @OnlyCurrentDoc */
 // Máy chủ bảng xếp hạng: dán vào Google Sheet → Tiện ích mở rộng → Apps Script.
 // Triển khai → Ứng dụng web; Thực thi: Tôi; Ai có quyền truy cập: Bất kỳ ai.
+// Mã của Google Sheet chứa bảng xếp hạng
+const SHEET_ID = '1YzVaXkmAsF4aBmj4tnMUfXzsZyuBlZiC2aeujuEKv8U';
 const MAX = { quick: 30, all: 105 }; // chuỗi đúng liên tiếp dài nhất
+
+// Bấm Run hàm này một lần để cấp quyền cho máy chủ ghi vào Sheet
+function capQuyen() {
+  scores();
+}
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
@@ -25,7 +31,7 @@ function out(o) {
 }
 
 function sheet(name, head) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = SpreadsheetApp.openById(SHEET_ID);
   let s = ss.getSheetByName(name);
   if (!s) {
     s = ss.insertSheet(name);
