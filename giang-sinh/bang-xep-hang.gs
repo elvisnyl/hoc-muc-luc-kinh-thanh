@@ -1,3 +1,4 @@
+/** @OnlyCurrentDoc */
 // Máy chủ bảng xếp hạng: dán vào Google Sheet → Tiện ích mở rộng → Apps Script.
 // Triển khai → Ứng dụng web; Thực thi: Tôi; Ai có quyền truy cập: Bất kỳ ai.
 const MAX = { quick: 30, all: 105 }; // chuỗi đúng liên tiếp dài nhất
