@@ -1,6 +1,6 @@
 // Máy chủ bảng xếp hạng: dán vào Google Sheet → Tiện ích mở rộng → Apps Script.
 // Triển khai → Ứng dụng web; Thực thi: Tôi; Ai có quyền truy cập: Bất kỳ ai.
-const MAX = { quick: 7900, all: 30400 };
+const MAX = { quick: 30, all: 105 }; // chuỗi đúng liên tiếp dài nhất
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
@@ -59,28 +59,33 @@ function auth(name, pin, create) {
 }
 
 function scores() {
-  return sheet('diem', ['ten', 'man', 'diem', 'dung_ngay', 'tong', 'giay', 'luc']);
+  return sheet('diem', ['ten', 'man', 'streak', 'dung_ngay', 'tong', 'giay', 'luc', 'mat_thu']);
 }
 
 function submit(name, d) {
   const score = Math.floor(Number(d.score)), first = Math.floor(Number(d.first));
   const total = Math.floor(Number(d.total)), secs = Math.floor(Number(d.secs));
+  const av = Math.min(7, Math.max(0, Math.floor(Number(d.av)) || 0));
   if (!MAX[d.mode] || !(score >= 0 && score <= MAX[d.mode]) || !(first >= 0 && first <= total && total <= 105) || !(secs >= 0)) {
     throw new Error('Điểm không hợp lệ');
   }
   const s = scores(), values = s.getDataRange().getValues();
   const i = values.findIndex((r, k) => k > 0 && r[0] === name && r[1] === d.mode);
-  const row = [name, d.mode, score, first, total, secs, new Date()];
+  const row = [name, d.mode, score, first, total, secs, new Date(), av];
   if (i < 0) s.appendRow(row);
-  else if (score > values[i][2] || (score === values[i][2] && secs < values[i][5])) {
+  else if (better([score, first, secs], [values[i][2], values[i][3], values[i][5]])) {
     s.getRange(i + 1, 1, 1, row.length).setValues([row]);
   }
+}
+
+function better(a, b) {
+  return (a[0] - b[0] || a[1] - b[1] || b[2] - a[2]) > 0;
 }
 
 function top(mode) {
   return scores().getDataRange().getValues().slice(1)
     .filter(r => r[1] === mode)
-    .sort((a, b) => b[2] - a[2] || a[5] - b[5])
+    .sort((a, b) => b[2] - a[2] || b[3] - a[3] || a[5] - b[5])
     .slice(0, 50)
-    .map(r => ({ name: String(r[0]), score: r[2], first: r[3], total: r[4], secs: r[5] }));
+    .map(r => ({ name: String(r[0]), score: r[2], first: r[3], total: r[4], secs: r[5], av: r[7] }));
 }
