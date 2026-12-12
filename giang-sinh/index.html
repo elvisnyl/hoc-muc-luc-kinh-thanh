@@ -74,14 +74,6 @@ input{display:block;width:100%;margin-top:4px;padding:12px;font:inherit;border:2
 </form>
 </section>
 
-<section id="board" hidden>
-<button id="boardBack">← Về trang đầu</button>
-<h1 style="text-align:center">🏆 Bảng xếp hạng</h1>
-<div class="tabs"><button data-board="quick">Đua nhanh 30</button><button data-board="all">Trọn bộ</button></div>
-<p class="mute" id="boardNote"></p>
-<ol id="rows"></ol>
-</section>
-
 <section id="home">
 <svg class="hero" viewBox="0 0 120 110" aria-hidden="true"><path fill="#f2b41c" d="M60 2l4 9 10 1-7.500 6.500 2.500 10-9-5.500-9 5.500 2.500-10L46 12l10-1z"/><path fill="#14633f" d="M60 22L84 52H72l22 28H76l24 20H20l24-20H26l22-28H36z"/><rect x="53" y="100" width="14" height="10" fill="#7a4a24"/><g fill="#e0303e"><circle cx="56" cy="44" r="4"/><circle cx="73" cy="74" r="4"/><circle cx="42" cy="91" r="4"/></g><g fill="#f2b41c"><circle cx="68" cy="50" r="3"/><circle cx="50" cy="68" r="3.500"/><circle cx="80" cy="93" r="3.500"/></g></svg>
 <h1>Thi thử Kinh Thánh Giáng Sinh</h1>
@@ -90,8 +82,10 @@ input{display:block;width:100%;margin-top:4px;padding:12px;font:inherit;border:2
 <p class="mute" id="best" style="text-align:center"></p>
 <button class="main" data-mode="all">▶ Chơi trọn bộ</button>
 <button class="wide" data-mode="quick">⚡ Đua nhanh 30 câu</button>
+<div id="board"><h2>🏆 Bảng xếp hạng</h2>
+<div class="tabs"><button data-board="quick">Đua nhanh 30</button><button data-board="all">Trọn bộ</button></div>
+<p class="mute" id="boardNote"></p><ol id="rows"></ol></div>
 <button class="wide" data-mode="wrong" id="wrongBtn"></button>
-<button class="wide" id="boardBtn">🏆 Bảng xếp hạng</button>
 <button class="wide" id="treeBtn">Xem gia phổ tổng quát</button>
 <h2>Chọn màn</h2><div class="chips" id="topics"></div>
 <details><summary>Bí kíp đọc trước khi làm</summary><ul>
@@ -480,8 +474,8 @@ const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+20;
 const t=document.createElement("div");t.className="fx";t.textContent="+"+add+(combo>=3?" 🔥":"");t.style.cssText=`left:${x-30}px;top:${y}px`;document.body.appendChild(t);setTimeout(()=>t.remove(),900);
 for(let k=0;k<18;k++){const p=document.createElement("div");p.className="spark";p.style.cssText=`left:${x}px;top:${y}px;background:${["#e0303e","#f2b41c","#1f9e5b","#2f7fd6"][k%4]};--x:${Math.random()*240-120}px;--y:${Math.random()*200-120}px`;document.body.appendChild(p);setTimeout(()=>p.remove(),700)}}
 
-function show(id){["home","play","end","tree","login","board"].forEach(s=>$(s).hidden=s!==id);scrollTo(0,0)}
-function home(){const n=Q.filter(q=>wrong.has(q[1])).length;$("wrongBtn").textContent=n?`Ôn ${n} câu từng sai`:"Chưa có câu sai nào để ôn";$("wrongBtn").disabled=!n;$("best").textContent=best?"🏆 Kỷ lục: "+best+" điểm":"";show("home")}
+function show(id){["home","play","end","tree","login"].forEach(s=>$(s).hidden=s!==id);scrollTo(0,0)}
+function home(){const n=Q.filter(q=>wrong.has(q[1])).length;$("wrongBtn").textContent=n?`Ôn ${n} câu từng sai`:"Chưa có câu sai nào để ôn";$("wrongBtn").disabled=!n;$("best").textContent=best?"🏆 Kỷ lục: "+best+" điểm":"";show("home");board(tab)}
 function start(list,m){if(!list.length)return;mode=m||"";began=Date.now();$("sent").textContent="";queue=shuffle(list);total=queue.length;i=0;first=0;missed=[];seen=new Set();pts=0;combo=0;got=0;streak=0;hud();show("play");render()}
 function render(){const q=queue[i];done=false;$("count").textContent=`Câu ${i+1}/${queue.length}`;$("bar").style.width=(i/queue.length*100)+"%";
 $("tag").textContent=q[0]+(seen.has(q[1])?" · hỏi lại nè":"");$("q").textContent=q[1];$("verdict").textContent="";$("next").hidden=true;
@@ -556,12 +550,11 @@ $("sent").textContent="Đang gửi điểm…";
 try{await call({action:"submit",pin:me.pin,...row});$("sent").textContent="Đã ghi lên bảng xếp hạng ✔"}catch(x){$("sent").textContent="Chưa gửi được điểm: "+x.message}}
 function draw(list){const o=$("rows");o.textContent="";list.forEach(r=>{const li=document.createElement("li"),n=document.createElement("span"),s=document.createElement("small"),b=document.createElement("b"),f=document.createElement("span");f.innerHTML=face(r.av|0);
 if(me&&r.name===me.name)li.className="me";n.className="n";n.textContent=r.name;s.textContent=`Đúng ngay ${r.first}/${r.total} · ${Math.floor(r.secs/60)}:${String(r.secs%60).padStart(2,"0")}`;n.appendChild(s);b.textContent="🔥 "+r.score;li.append(f.firstChild,n,b);o.appendChild(li)})}
-async function board(m){tab=m;show("board");document.querySelectorAll("[data-board]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.board===m));
+async function board(m){tab=m;document.querySelectorAll("[data-board]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.board===m));
 const note=$("boardNote");$("rows").textContent="";
-if(!API){const l=local().filter(r=>r.mode===m).sort((a,b)=>b.score-a.score||b.first-a.first||a.secs-b.secs);draw(l);note.textContent=l.length?"Bảng này mới tính người chơi trên máy này.":"Chưa có ai trên máy này. Chơi một lượt đi!";return}
+if(!API){const l=local().filter(r=>r.mode===m).sort((a,b)=>b.score-a.score||b.first-a.first||a.secs-b.secs);draw(l.slice(0,10));note.textContent=l.length?"Bảng này mới tính người chơi trên máy này.":"Chưa có ai trên máy này. Chơi một lượt đi!";return}
 note.textContent="Đang tải…";
-try{const d=await call({action:"top",mode:m});if(tab!==m)return;draw(d.rows);note.textContent=d.rows.length?"Xếp theo streak. Bằng nhau thì ai đúng ngay nhiều hơn, rồi ai nhanh hơn.":"Chưa có ai. Mở hàng đi!"}catch(x){if(tab===m)note.textContent="Chưa tải được bảng: "+x.message}}
-$("boardBtn").onclick=()=>board(tab);$("boardBack").onclick=home;
+try{const d=await call({action:"top",mode:m});if(tab!==m)return;draw(d.rows.slice(0,10));note.textContent=d.rows.length?"Xếp theo streak. Bằng nhau thì ai đúng ngay nhiều hơn, rồi ai nhanh hơn.":"Chưa có ai. Mở hàng đi!"}catch(x){if(tab===m)note.textContent="Chưa tải được bảng: "+x.message}}
 document.querySelectorAll("[data-board]").forEach(b=>b.onclick=()=>board(b.dataset.board));
 greet();me?home():login();
 </script>
